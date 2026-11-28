@@ -16,6 +16,7 @@
     { id: "calor",   label: "Calor e\ndifusão" },
     { id: "disc",    label: "Fourier" },
     { id: "estoc",   label: "Processos\nestocásticos" },
+    { id: "lapl",    label: "Laplace e\nharmônicas" },
     { id: "seg",     label: "Segunda\nordem" },
     { id: "listas",  label: "Listas de\nexercícios" }
   ];
@@ -27,6 +28,7 @@
     { id: "calor",       label: "Calor e difusão" },
     { id: "fdiscreto",   label: "Fourier: do discreto ao contínuo" },
     { id: "estocastico", label: "Do acaso às EDPs" },
+    { id: "laplace",     label: "Laplace e harmônicas" },
     { id: "numerico",    label: "Numérico" },
     { id: "segunda",     label: "Segunda ordem" }
   ];
@@ -97,6 +99,10 @@
       desc: "O preço de uma opção é o custo de fabricá-la com ações e dinheiro — e a deriva real some da conta. Da árvore de um passo, onde a réplica é duas equações e duas incógnitas, até a fórmula, a EDP e o hedge dinâmico medido. Termina com as hipóteses furadas e o sorriso de volatilidade. Com demo e Python editável." },
     { id: "ger", lane: "estoc", col: 7, label: "O gerador\ninfinitesimal", href: "paginas/gerador-infinitesimal.html", trails: ["estocastico"],
       desc: "A derivada, no instante zero, da média do futuro — e o operador que seis caixinhas deste livro vinham escrevendo sem dar o nome. O gerador do browniano é meio laplaciano; em espaço finito é uma matriz cujas linhas somam zero; com um potencial vira Feynman–Kac, e com um i vira Schrödinger. Com demo e Python editável." },
+    { id: "lapg", lane: "lapl", col: 6, label: "Laplace\nnum grafo", href: "paginas/laplace-grafo.html", trails: ["laplace", "calor"],
+      desc: "Segure alguns vértices num valor fixo e deixe o resto se acomodar: sobra a equação de Laplace, que num grafo diz apenas que cada valor é a média dos vizinhos. O que no contínuo é o teorema do valor médio aqui é a definição, e existência, unicidade e fórmula saem em meia página de álgebra linear. Com demo e Python editável." },
+    { id: "lap3", lane: "lapl", col: 7, label: "Resolver, minimizar,\nsortear", href: null, trails: ["laplace"],
+      desc: "A mesma solução por três caminhos: o sistema linear, o mínimo da energia de Dirichlet e a média do passeio aleatório na saída. Mais a quarta leitura, a da rede de resistores." },
     { id: "upwind", lane: "num", col: 2, label: "Upwind", href: "paginas/upwind.html", trails: ["numerico"],
       desc: "Diferenças finitas que olham para o lado de onde a informação vem. Com Python editável." },
     { id: "cfl", lane: "num", col: 3, label: "Condição CFL", href: "paginas/cfl.html", trails: ["numerico", "segunda"],
@@ -131,7 +137,8 @@
     ["calorcirc", "maxp"],
     ["grafo", "passeio"],
     ["passeio", "fp"], ["fp", "eds"], ["eds", "fkac"], ["maxp", "fkac"], ["fkac", "bs"], ["fourier", "bs"], ["bs", "ger"], ["fp", "ger"], ["grafo", "ger"], ["poco", "ger"],
-    ["upwind", "cfl"], ["wave2", "cfl"]
+    ["upwind", "cfl"], ["wave2", "cfl"],
+    ["grafo", "lapg"], ["maxp", "lapg"], ["lapg", "lap3"], ["passeio", "lap3"], ["acaod", "lap3"]
   ];
 
   // geometria

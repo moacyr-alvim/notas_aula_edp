@@ -367,8 +367,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const env = makeEnv(["mapa", "chips", "info", "trail-list"], []);
     let err = null; try { run(env, "mapa.js"); vm.runInContext('Mapa.mount({map:"mapa",chips:"chips",info:"info",list:"trail-list"})', env.sandbox); } catch (e) { err = e; }
     check("mapa: monta sem erro", !err, err && err.stack.split("\n")[0]);
-    check("mapa: SVG gerado com os 40 nós", (env.byId["mapa"].innerHTML.match(/class="node /g) || []).length === 40);
-    check("mapa: botões de trilha criados", env.byId["chips"].children.length === 9);
+    check("mapa: SVG gerado com os 42 nós", (env.byId["mapa"].innerHTML.match(/class="node /g) || []).length === 42);
+    check("mapa: botões de trilha criados", env.byId["chips"].children.length === 10);
   }
   /* ---- executor de Python ---- */
   {

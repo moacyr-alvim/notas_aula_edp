@@ -137,6 +137,34 @@ check("gerador: densidade para a frente = premio para tras", adj < 1e-12, f"{adj
 check("gerador: medido por Monte Carlo, o melhor t erra pouco", melhor < 0.01, f"erro={melhor:.5f}")
 check("gerador: a cadeia simulada bate com exp(tL)", cadeia < 0.02, f"dif={cadeia:.4f}")
 
+s, _ = rodar("laplace_grafo_solucao.py")
+res = float(re.search(r"residuo maximo de Lu no interior : ([0-9.eE+-]+)", s).group(1))
+db = [float(v) for v in re.search(r"faixa na fronteira +: \[([-0-9.]+), ([-0-9.]+)\]", s).groups()]
+di = [float(v) for v in re.search(r"faixa no interior +: \[([-0-9.]+), ([-0-9.]+)\]", s).groups()]
+lmin = float(re.search(r"menor autovalor do bloco interior: ([0-9.eE+-]+)", s).group(1))
+dois = float(re.search(r"\|u\(L\) - u\(D\^-1 L\)\| +: ([0-9.eE+-]+)", s).group(1))
+exato = float(re.search(r"x\^2 - y\^2 : erro maximo ([0-9.eE+-]+)", s).group(1))
+razoes = [float(v) for v in re.search(r"razoes de erro ao refinar: ([0-9. ]+)", s).group(1).split()]
+green = float(re.search(r"h \* G_discreta  x  G_continua +: erro ([0-9.eE+-]+)", s).group(1))
+check("Laplace: a solucao e harmonica no interior", res < 1e-12, f"residuo={res:.1e}")
+check("Laplace: principio do maximo, e estrito", db[0] < di[0] and di[1] < db[1], f"{di} dentro de {db}")
+check("Laplace: bloco interior definido positivo (unicidade)", lmin > 1e-3, f"menor autovalor={lmin}")
+check("Laplace: L e D^-1 L dao a mesma harmonica", dois < 1e-12, f"dif={dois:.1e}")
+cub = float(re.search(r"x\^3 - 3xy\^2: erro maximo ([0-9.eE+-]+)", s).group(1))
+check("Laplace: 5 pontos e exato para x^2 - y^2 e x^3 - 3xy^2", max(exato, cub) < 1e-13,
+      f"erros={exato:.1e} e {cub:.1e}")
+check("Laplace: o erro de e^x sen y cai como h^2",
+      all(abs(r - e) < 0.1 for r, e in zip(razoes, [2.25, 1.78, 2.25, 1.78])), " ".join(map(str, razoes)))
+check("Laplace: no caminho, h*G discreta = G continua exatamente", green < 1e-14, f"erro={green:.1e}")
+
+s, _ = rodar("laplace_grafo_lacunas.py")
+res = float(re.search(r"residuo maximo de Lu no interior : ([0-9.eE+-]+)", s).group(1))
+di = [float(v) for v in re.search(r"faixa no interior +: \[([-0-9.]+), ([-0-9.]+)\]", s).groups()]
+razoes = [float(v) for v in re.search(r"razoes de erro ao refinar: ([0-9. ]+)", s).group(1).split()]
+check("laplace_grafo_lacunas roda incompleto e a falta do lado direito aparece",
+      res > 0.5 and di == [0.0, 0.0] and all(r < 1.2 for r in razoes),
+      f"residuo={res:.2f}, interior={di}, razoes={razoes}")
+
 s, _ = rodar("black_scholes_solucao.py")
 erf_ = float(re.search(r"contra math.erf: ([0-9.eE+-]+)", s).group(1))
 arv = float(re.search(r"erro maximo da arvore em n = 5000: ([0-9.eE+-]+)", s).group(1))
