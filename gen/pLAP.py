@@ -289,13 +289,30 @@ BODY = r"""
         \qquad\Longleftrightarrow\qquad
         \frac{u_{\text{esq}}+u_{\text{dir}}+u_{\text{cima}}+u_{\text{baixo}}-4u_i}{h^{2}}=0,$$
 
-      <p>e o lado esquerdo é o velho conhecido: a segunda diferença em $x$ mais a segunda diferença em $y$, isto
-      é, o <b>laplaciano de cinco pontos</b>. Por Taylor, ele vale</p>
+      <p>e o quociente da direita é o velho conhecido: a segunda diferença em $x$ mais a segunda diferença em
+      $y$, isto é, o <b>laplaciano de cinco pontos</b>. Por Taylor, ele vale</p>
 
       $$\Delta u+\frac{h^{2}}{12}\big(u_{xxxx}+u_{yyyy}\big)+O(h^{4}).$$
 
       <p>Ou seja: a equação de Laplace no grafo-grade <em>é</em> a discretização padrão de $\Delta u=0$. O grafo
       não era um brinquedo que parecia com o contínuo — era o método numérico, o tempo todo.</p>
+
+      <aside class="box atencao">
+        <p class="tag">Um sinal que o livro vinha escondendo</p>
+        <p>Compare com cuidado. O numerador ali em cima é
+        $u_{\text{esq}}+u_{\text{dir}}+u_{\text{cima}}+u_{\text{baixo}}-4u_i$, que é $-(Lu)_i$, e não $(Lu)_i$:
+        o laplaciano do grafo tem o <b>sinal trocado</b> em relação ao do contínuo,</p>
+        $$(Lu)_i=-h^{2}\Big(\Delta u+\tfrac{h^{2}}{12}\big(u_{xxxx}+u_{yyyy}\big)+O(h^{4})\Big).$$
+        <p>Como aqui tudo está igualado a zero, o sinal não muda conclusão nenhuma — e foi por isso que ele
+        passou despercebido. Mas ele não é acidente, e o livro vinha usando essa troca desde o começo sem
+        anunciar: a equação do calor é $u_t=-c\,Lu$ no grafo e $u_t=c\,\Delta u$ na reta; a caixinha do
+        <a href="calor-grafo-anel.html">grafo em anel</a> já tinha escrito
+        $-(Lu)_j=u_{j+1}-2u_j+u_{j-1}$.</p>
+        <p>A razão é a que você prefere. Algébrica: $L=B^\top B$ é semidefinida <em>positiva</em>, enquanto
+        $\Delta$ é semidefinido negativo, e por isso o calor precisa do menos para decair em vez de explodir.
+        Geométrica: $(Lu)_i$ mede o quanto $u_i$ <em>excede</em> a média dos vizinhos, e $\Delta u$ mede o
+        quanto ela fica <em>abaixo</em>. São a mesma informação com o termômetro virado.</p>
+      </aside>
 
       <aside class="box">
         <p class="tag">Duas surpresas na conta do erro</p>
