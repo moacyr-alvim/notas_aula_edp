@@ -15,6 +15,7 @@
     { id: "num",     label: "Métodos\nnuméricos" },
     { id: "calor",   label: "Calor e\ndifusão" },
     { id: "disc",    label: "Fourier" },
+    { id: "geo",     label: "Fourier na\ngeometria" },
     { id: "estoc",   label: "Processos\nestocásticos" },
     { id: "lapl",    label: "Laplace e\nharmônicas" },
     { id: "seg",     label: "Segunda\nordem" },
@@ -30,7 +31,8 @@
     { id: "estocastico", label: "Do acaso às EDPs" },
     { id: "laplace",     label: "Laplace e harmônicas" },
     { id: "numerico",    label: "Numérico" },
-    { id: "segunda",     label: "Segunda ordem" }
+    { id: "segunda",     label: "Segunda ordem" },
+    { id: "geometria",   label: "Fourier na geometria" }
   ];
 
   // href: null  =>  "em breve"
@@ -73,6 +75,14 @@
       desc: "Polinômios, probabilidade e áudio; o que supor fora da janela: zeros (linear) ou periódico (circular). Com demo e Python." },
     { id: "dft", lane: "disc", col: 3, label: "Transformada de\nFourier discreta", href: "paginas/dft.html", trails: ["fdiscreto"],
       desc: "O shift S, a base de Fourier e a convolução circular virando produto ponto a ponto. Com Python editável." },
+    { id: "poli", lane: "geo", col: 4, label: "Um polígono é\num vetor de ℂⁿ", href: "paginas/poligonos-fourier.html", trails: ["geometria", "fdiscreto"],
+      desc: "Os vetores de Fourier desenhados: f_k é o n-ágono regular percorrido k vezes. Todo polígono é uma soma de polígonos regulares. Com demo arrastável." },
+    { id: "poliarea", lane: "geo", col: 5, label: "Produto interno,\nárea e cadarço", href: null, trails: ["geometria"],
+      desc: "A parte imaginária de ⟨z, Tz⟩ é a fórmula do cadarço: a área é a soma das áreas dos modos, pesada pelas energias — e daí sai a desigualdade isoperimétrica." },
+    { id: "petr", lane: "geo", col: 6, label: "O teorema\nde Petr", href: null, trails: ["geometria"],
+      desc: "Erguer triângulos isósceles sobre os lados aniquila um modo de Fourier por vez; no fim sobra um polígono regular. Napoleão e van Aubel como casos particulares." },
+    { id: "polielipse", lane: "geo", col: 7, label: "Médias iteradas:\na elipse", href: null, trails: ["geometria"],
+      desc: "Trocar cada vértice pelo ponto médio do lado mata as estrelas mais depressa: todo polígono converge para uma elipse — ou para uma estrela, se o passo violar o CFL." },
     { id: "calorf", lane: "disc", col: 4, label: "O calor no grafo\nem anel, com Fourier", href: "paginas/calor-fourier.html", trails: ["fdiscreto", "calor"],
       desc: "O laplaciano do grafo em anel é circulante: Fourier desacopla as EDOs e a solução é uma convolução. Com Python editável." },
     { id: "maxp", lane: "calor", col: 5, row: 1, label: "O princípio\ndo máximo", href: "paginas/principio-maximo.html", trails: ["calor"],
@@ -130,6 +140,7 @@
     ["grafo", "spec"], ["spec", "anel"], ["anel", "calorcirc"], ["anel", "sep"], ["sep", "listafc"], ["calorf", "listafc"],
     ["conv", "dft"], ["dft", "calorf"], ["anel", "calorf"],
     ["dft", "serief"], ["anel", "serief"],
+    ["dft", "poli"], ["poli", "poliarea"], ["poliarea", "petr"], ["petr", "polielipse"], ["polielipse", "cfl"],
     ["serief", "calorcirc"], ["sep", "calorcirc"], ["calorcirc", "fourier"],
     ["serief", "tfourier"], ["tfourier", "fourier"], ["passeio", "fourier"],
     ["serief", "edpsf"], ["calorcirc", "edpsf"],
