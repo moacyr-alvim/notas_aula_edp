@@ -79,7 +79,7 @@
       desc: "Os vetores de Fourier desenhados: f_k é o n-ágono regular percorrido k vezes. Todo polígono é uma soma de polígonos regulares. Com demo arrastável." },
     { id: "poliarea", lane: "geo", col: 5, label: "Produto interno,\nárea e cadarço", href: "paginas/poligonos-area.html", trails: ["geometria"],
       desc: "A parte imaginária de ⟨z, Tz⟩ é a fórmula do cadarço: a área é a soma das áreas dos modos, pesada pelas energias — e daí sai a desigualdade isoperimétrica." },
-    { id: "petr", lane: "geo", col: 6, label: "O teorema\nde Petr", href: null, trails: ["geometria"],
+    { id: "petr", lane: "geo", col: 6, label: "O teorema\nde Petr", href: "paginas/petr.html", trails: ["geometria"],
       desc: "Erguer triângulos isósceles sobre os lados aniquila um modo de Fourier por vez; no fim sobra um polígono regular. Napoleão e van Aubel como casos particulares." },
     { id: "polielipse", lane: "geo", col: 7, label: "Médias iteradas:\na elipse", href: null, trails: ["geometria"],
       desc: "Trocar cada vértice pelo ponto médio do lado mata as estrelas mais depressa: todo polígono converge para uma elipse — ou para uma estrela, se o passo violar o CFL." },

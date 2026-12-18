@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O teorema de Petr — Método das características</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <script src="../assets/site.js"></script>
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← Mapa de conceitos</a>
+    <span class="spacer"></span>
+    <button id="tema" type="button">Tema escuro</button>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Nesta página"></nav>
+    <main>
+      <header>
+        <h1>O teorema de Petr</h1>
+        <p class="lede">Pegue um polígono qualquer, torto, não convexo, que se autointersecte. Erga triângulos sobre os lados, de um jeito prescrito, e repita. O que sai no fim é um polígono <em>regular</em>. O motivo é uma linha: cada operação dessas aniquila exatamente um modo de Fourier.</p>
+        <p class="meta">Continuação de <a href="poligonos-fourier.html">Um polígono é um vetor de $\mathbb C^n$</a>. Usa o shift $S$ e a diagonalização das circulantes da <a href="dft.html">página da DFT</a>.</p>
+      </header>
+
+      <h2 id="enunciado" data-toc="O enunciado">O enunciado</h2>
+      <p>Karel Petr publicou isto em Praga em 1908. Jesse Douglas redescobriu em 1940, B. H. Neumann em 1941, nenhum dos três sabendo dos outros — daí o nome composto, <b>teorema de Petr–Douglas–Neumann</b>, que o resultado carrega hoje.</p>
+      <aside class="box">
+        <p class="tag">Teorema (Petr, 1908)</p>
+        <p>Seja $A_0$ um $n$-ágono qualquer. Sobre cada lado, erga o triângulo isósceles de ângulo de ápice $2\pi k/n$ e tome o polígono dos ápices. Faça isso $n-2$ vezes, usando cada $k=1,2,\dots,n-2$ <b>exatamente uma vez</b>, <b>em qualquer ordem</b>. Então $A_{n-2}$ é um $n$-ágono <b>regular</b>, e todos os polígonos intermediários têm o mesmo centroide de $A_0$.</p>
+      </aside>
+      <p>Para um pentágono são três passos, com ápices de $72^\circ$, $144^\circ$ e $216^\circ$, nas seis ordens possíveis, todas dando o mesmo pentágono regular. Vale brincar com a demo antes de ler a explicação — e vale, sobretudo, olhar o painel da direita, porque é lá que o teorema acontece.</p>
+
+      <div class="demo" id="demo-petr">
+        <div class="controls">
+          <label>lados $n$
+            <select id="pt-n" aria-label="Número de lados">
+              <option value="4">4</option>
+              <option value="5" selected>5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </label>
+          <label>ordem
+            <select id="pt-ordem" aria-label="Ordem dos passos">
+              <option value="cre">crescente (1, 2, 3, …)</option>
+              <option value="dec">decrescente (…, 3, 2, 1)</option>
+              <option value="sort">sorteada</option>
+            </select>
+          </label>
+          <label>passos <input type="range" id="pt-passo" min="0" max="3" step="1" value="3" aria-label="Quantos passos aplicar"> <output id="pt-passov">3</output></label>
+          <label class="check"><input type="checkbox" id="pt-zoom" checked> ajustar ao passo atual</label>
+          <button id="pt-rand" type="button">🎲 Sortear</button>
+        </div>
+        <div class="panels two">
+          <canvas id="pt-z-canvas" role="img" aria-label="O polígono, os triângulos isósceles do próximo passo e os ápices"></canvas>
+          <canvas id="pt-b-canvas" role="img" aria-label="Os módulos dos coeficientes de Fourier, que vão a zero um a um"></canvas>
+        </div>
+        <div class="readout" id="pt-readout" aria-live="polite"></div>
+        <div class="legend">
+          <span><i style="border-color:var(--carac)"></i>o polígono atual</span>
+          <span><i style="border-top-style:dashed;border-color:var(--ok)"></i>os triângulos do próximo passo</span>
+          <span><i style="border-color:var(--choque)"></i>o centroide, que nunca se move</span>
+        </div>
+      </div>
+      <p>Para explorar: (1) arraste a barra de passos e acompanhe as barras da direita — <b>uma morre por passo</b>, e sempre a que o rótulo "próximo: $k$" anunciou. (2) No fim sobram duas, $m=0$ e $m=n-1$, e o polígono é regular. (3) Troque a ordem: o caminho muda, os polígonos intermediários mudam, o resultado não. (4) Arraste um vértice de $A_0$ e veja tudo se refazer. (5) Repare no ponto vermelho: o centroide fica parado o tempo todo.</p>
+
+      <h2 id="operacao" data-toc="A operação é um polinômio em S">A operação é um polinômio no shift</h2>
+      <p>Primeiro, escrever o ápice. Sobre o lado que vai de $z_{j-1}$ a $z_j$, o triângulo isósceles de ângulo de ápice $\theta$ tem vértice no ponto médio deslocado perpendicularmente, de uma distância igual a $\frac12\cot\frac\theta2$ vezes o comprimento do lado:</p>
+
+      <figure class="fig">
+<svg viewBox="0 0 520 206" role="img" aria-labelledby="fapice" style="width:100%;height:auto;max-width:560px;display:block;margin:0 auto">
+  <title id="fapice">O triangulo isosceles erguido sobre um lado do poligono: o apice fica na mediatriz, a uma altura dada por meia cotangente de theta sobre dois vezes o comprimento do lado</title>
+  <line x1="95.0" y1="155.0" x2="405.0" y2="155.0" style="stroke:var(--ink)" stroke-width="2.6"/>
+  <line x1="95.0" y1="155.0" x2="250.0" y2="65.5" style="stroke:var(--carac)" stroke-width="2.2"/>
+  <line x1="405.0" y1="155.0" x2="250.0" y2="65.5" style="stroke:var(--carac)" stroke-width="2.2"/>
+  <line x1="250.0" y1="155.0" x2="250.0" y2="65.5" style="stroke:var(--ink-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <path d="M224.0,80.5 A 30 30 0 0 1 276.0,80.5" style="fill:none;stroke:var(--ok)" stroke-width="1.8"/>
+  <text x="250.0" y="113" text-anchor="middle" font-family="sans-serif" font-size="13" style="fill:var(--ok)">&#952; = 2&#960;k/n</text>
+  <text x="250.0" y="197" text-anchor="middle" font-family="sans-serif" font-size="11.5" style="fill:var(--ink-soft)">altura = &#189;&#8201;cotg(&#952;/2)&#8201;&#183;&#8201;|z<tspan font-size="9" dy="3">j</tspan><tspan dy="-3"> &#8722; z</tspan><tspan font-size="9" dy="3">j&#8722;1</tspan><tspan dy="-3">|</tspan></text>
+  <circle cx="95.0" cy="155.0" r="4.8" style="fill:var(--ink)"/>
+  <circle cx="405.0" cy="155.0" r="4.8" style="fill:var(--ink)"/>
+  <circle cx="250.0" cy="155.0" r="3.2" style="fill:var(--ink-soft)"/>
+  <circle cx="250.0" cy="65.5" r="5.6" style="fill:var(--carac)"/>
+  <text x="95.0" y="178" text-anchor="middle" font-family="sans-serif" font-size="14" style="fill:var(--ink)">z<tspan font-size="10" dy="4">j&#8722;1</tspan></text>
+  <text x="405.0" y="178" text-anchor="middle" font-family="sans-serif" font-size="14" style="fill:var(--ink)">z<tspan font-size="10" dy="4">j</tspan></text>
+  <text x="250.0" y="178" text-anchor="middle" font-family="sans-serif" font-size="11" style="fill:var(--ink-soft)">ponto m&#233;dio</text>
+  <text x="264.0" y="60" font-family="sans-serif" font-size="14" style="fill:var(--carac)">w<tspan font-size="10" dy="4">j</tspan></text>
+</svg>
+        <figcaption>O ápice fica sobre a mediatriz do lado. Quanto mais aberto o ângulo $\theta$, menor a altura — e para $\theta>\pi$ a cotangente fica negativa e o triângulo vira para o outro lado.</figcaption>
+      </figure>
+
+      <p>Em números complexos, girar de $90^\circ$ é multiplicar por $i$, então
+      $$w_j=\frac{z_{j-1}+z_j}{2}+\frac i2\cot\frac\theta2\,\big(z_j-z_{j-1}\big)=\alpha\,z_{j-1}+\beta\,z_j,$$
+      com
+      $$\alpha=\frac{1-ic}{2},\qquad \beta=\frac{1+ic}{2},\qquad c=\cot\frac\theta2 .$$
+      Duas coisas a notar. A primeira é que $\alpha+\beta=1$: o ápice é uma <b>combinação afim</b> dos dois vértices do lado, com pesos complexos. A segunda é que os pesos são <em>os mesmos em todos os lados</em>. Logo a operação inteira é</p>
+      <aside class="box">
+        <p>$$\boxed{\;W=\alpha S+\beta I\;}$$
+        <p>onde $S$ é o shift, $(Sz)_j=z_{j-1}$. É um <b>polinômio em $S$</b> — e a página da DFT já disse tudo o que há para dizer sobre esses: são circulantes, são diagonalizados pela base de Fourier, e dois quaisquer deles comutam.</p>
+      </aside>
+      <p>Note que não precisamos de nenhuma geometria daqui em diante. O desenho entrou só para produzir $\alpha$ e $\beta$; o resto é álgebra linear em $\mathbb C^n$.</p>
+
+      <h2 id="autovalor" data-toc="O autovalor que fatora">O autovalor que fatora</h2>
+      <p>Como $Sf_m=\omega^{-m}f_m$, o autovalor de $W$ sobre o modo $m$ é $\lambda_m=\alpha\,\omega^{-m}+\beta$. Até aqui, nada de especial. A mágica está em escolher $\theta=2\pi k/n$, de modo que $c=\cot\frac{\pi k}{n}$. Aí</p>
+      <p>$$\alpha=\frac{1-i\cot\frac{\pi k}n}{2}=\frac{-i}{2}\cdot\frac{e^{i\pi k/n}}{\operatorname{sen}\frac{\pi k}n},
+      \qquad
+      \beta=\frac{1+i\cot\frac{\pi k}n}{2}=\frac{i}{2}\cdot\frac{e^{-i\pi k/n}}{\operatorname{sen}\frac{\pi k}n},$$
+      (basta escrever $\cot=\cos/\operatorname{sen}$ e reconhecer a fórmula de Euler), de onde
+      $$\frac\beta\alpha=-e^{-2\pi ik/n}=-\omega^{-k}.$$
+      Substituindo, o autovalor <b>fatora</b>:</p>
+      <aside class="box">
+        <p>$$\boxed{\;\lambda_m=\alpha\big(\omega^{-m}-\omega^{-k}\big)\;}$$
+        <p>Como $\omega^{-m}=\omega^{-k}$ só quando $m=k$, a operação de ângulo $2\pi k/n$ <b>aniquila exatamente o modo $k$</b>, e nenhum outro. E em $m=0$ a conta dá $\lambda_0=\alpha(1-\omega^{-k})=1$, qualquer que seja $k$: o modo constante passa intacto.</p>
+      </aside>
+
+      <h2 id="prova" data-toc="A demonstração">A demonstração, em três linhas</h2>
+      <p>Com isso o teorema cai sozinho. Aplicar as operações $k=1,2,\dots,n-2$ mata os modos $1,2,\dots,n-2$. Sobram apenas os modos $0$ e $n-1$, ou seja,
+      $$A_{n-2}=\hat z_0f_0+\hat z_{n-1}f_{n-1}.$$
+      Mas $f_0$ é o vetor constante — uma translação — e $f_{n-1}$ é um $n$-ágono <b>regular</b> (percorrido uma vez, no sentido horário). Pelo <a href="poligonos-fourier.html#exercicios">exercício 1 da primeira caixinha</a>, um vetor com só esses dois modos é um polígono regular. $\blacksquare$</p>
+      <p>É só isso. O enunciado é um teorema de geometria de aparência formidável, com cem anos de história e três descobridores independentes; a demonstração é "um operador circulante tem um autovalor nulo, e dá para escolher qual".</p>
+
+      <h2 id="graca" data-toc="O que vem junto">O que vem junto</h2>
+      <p>A conta entrega três coisas que o enunciado cobra e que a prova geométrica paga caro:</p>
+      <ul>
+        <li><b>A ordem não importa.</b> As $W$ são todas polinômios no mesmo $S$, e polinômios na mesma matriz comutam. Não é um fato sobre triângulos isósceles; é um fato sobre polinômios. (Conferi exaustivamente: para $n=7$ são $120$ ordens, e as $120$ dão o mesmo polígono final até a última casa de máquina.)</li>
+        <li><b>O centroide não se move.</b> Porque $\lambda_0=1$ em todo passo. Não é um acidente a verificar caso a caso: é um autovalor que vale exatamente $1$.</li>
+        <li><b>Dá para escolher o que sobra.</b> O enunciado clássico usa $k=1,\dots,n-2$ e deixa vivo o modo $n-1$. Se em vez disso você usar todos os $k$ de $1$ a $n-1$ <em>menos</em> um, digamos $j$, sobra o modo $j$ — e o resultado é o polígono <b>estrelado</b> $\{n/j\}$. Para $n=5$, pular $k=2$ produz um pentagrama regular.</li>
+      </ul>
+      <aside class="box atencao">
+        <p class="tag">Por que $k=n-1$ fica de fora</p>
+        <p>Com $k=n-1$ o ângulo de ápice seria $2\pi(n-1)/n$, próximo de uma volta inteira: a cotangente fica negativa e o triângulo é erguido para dentro. Nada impede de usá-lo — a álgebra não sabe de "dentro" e "fora" —, mas aí o modo aniquilado seria o $n-1$ e sobraria o modo que você tivesse pulado. O enunciado clássico simplesmente fixa essa escolha.</p>
+        <p>Vale também o aviso da primeira caixinha: $f_1$ e $f_{n-1}$ são polígonos <em>diferentes</em>, o anti-horário e o horário. Aqui não há simetria de conjugação para identificá-los, e é exatamente por isso que existe um modo "sobrando" para ser o resultado.</p>
+      </aside>
+
+      <h2 id="casos" data-toc="Napoleão e van Aubel">Napoleão e van Aubel</h2>
+      <p><b>$n=3$.</b> Há um único passo, com $k=1$ e ângulo de ápice $2\pi/3=120^\circ$. Um triângulo isósceles de ápice $120^\circ$ sobre um lado tem o ápice no <em>centro</em> do triângulo equilátero construído sobre esse lado. Logo o enunciado vira: <b>os centros dos triângulos equiláteros erguidos sobre os lados de um triângulo qualquer formam um triângulo equilátero.</b> É o teorema de Napoleão, e aqui ele é o caso mais curto possível do teorema de Petr: $n-2=1$.</p>
+      <p><b>$n=4$.</b> São dois passos, $k=1$ (ápice $90^\circ$) e $k=2$ (ápice $180^\circ$). O de $180^\circ$ é degenerado e delicioso: $\cot(\pi/2)=0$, de modo que $w_j$ é o <b>ponto médio</b> do lado. Ou seja, o passo $k=2$ de um quadrilátero é "tome os pontos médios dos lados" — e ele mata o modo $2$, o vaivém de Nyquist. Na outra ordem, erguendo primeiro os quadrados sobre os lados e tomando seus centros, o que se obtém é o quadrilátero do <b>teorema de van Aubel</b>, cujas diagonais são iguais e perpendiculares; dizer isso é o mesmo que dizer que o passo seguinte produz um quadrado.</p>
+      <p>Repare no que aconteceu com Varignon de passagem: "os pontos médios dos lados de um quadrilátero formam um paralelogramo" é a afirmação de que matar o modo $2$ de um vetor de $\mathbb C^4$ deixa os modos $0$, $1$ e $3$ — e um polígono com só esses modos é uma imagem afim do quadrado, isto é, um paralelogramo.</p>
+
+      <h2 id="exercicios" data-toc="Exercícios">Exercícios</h2>
+
+      <aside class="box exercicio">
+        <p class="tag">1. O passo do ponto médio</p>
+        <p>Mostre que a operação com $k=n/2$ (que só existe para $n$ par) é "substitua cada lado pelo seu ponto médio", e que ela aniquila o modo $n/2$. O que ela faz com um hexágono regular?</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Com $k=n/2$ o ângulo de ápice é $\pi$ e $c=\cot(\pi/2)=0$, logo $\alpha=\beta=\frac12$ e $w_j=\frac{z_{j-1}+z_j}2$: o ponto médio. O autovalor é $\lambda_m=\frac12(\omega^{-m}+1)$, que zera quando $\omega^{-m}=-1$, isto é, $m=n/2$ — de acordo com a fórmula geral.</p>
+          <p>Num hexágono regular só existe o modo $1$, e $\lambda_1=\frac12(1+\omega^{-1})$ tem módulo $\cos(\pi/6)=\frac{\sqrt3}2$. O hexágono dos pontos médios é, portanto, outro hexágono regular, girado e encolhido pelo fator $\frac{\sqrt3}{2}$ — o que se vê sem conta nenhuma, mas é bom conferir que a fórmula sabe disso.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">2. Quanto o polígono encolhe</p>
+        <p>Depois de todos os $n-2$ passos, qual é o circunraio do polígono regular final, em função de $|\hat z_{n-1}|$ do polígono inicial?</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>O modo $n-1$ é multiplicado, em cada passo $k$, por $\lambda_{n-1}=\alpha_k(\omega^{1}-\omega^{-k})$. O coeficiente final é $\hat z_{n-1}\prod_{k=1}^{n-2}\lambda_{n-1}^{(k)}$, e o circunraio é esse módulo dividido por $\sqrt n$ (porque $f_{n-1}$ tem circunraio $1/\sqrt n$).</p>
+          <p>O ponto interessante é que o fator depende <em>só</em> de $n$, não do polígono: todo $n$-ágono é encolhido pelo mesmo número. E, como os $\lambda_{n-1}^{(k)}$ são complexos, há também um giro acumulado — que é por que o resultado final não aparece "alinhado" com nada do desenho inicial.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">3. E se usarmos o mesmo $k$ duas vezes?</p>
+        <p>O que acontece se você aplicar a operação de índice $k$ duas vezes seguidas, em vez de usar cada índice uma só vez? E por que o enunciado exige índices distintos?</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Nada de novo: o modo $k$ já estava morto, e o segundo passo só multiplica os outros modos por mais um fator. Você gasta um passo e não mata modo nenhum, de modo que sobram pelo menos dois modos não triviais e o resultado não é regular.</p>
+          <p>É a mesma razão pela qual é preciso usar <em>todos</em> os índices de $1$ a $n-2$: cada operação mata um modo e só um, há $n-2$ modos a matar além do $0$ e do que vai sobrar, e portanto não há como fazer o serviço com menos de $n-2$ passos nem com índices repetidos. <b>A contagem do enunciado não é folclore: é a dimensão do problema.</b></p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">4. Pentagrama em vez de pentágono</p>
+        <p>Que sequência de passos, aplicada a um pentágono qualquer, produz um <em>pentagrama</em> regular? Quantos passos ela tem?</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Para sobrar o modo $2$, é preciso matar os modos $1$, $3$ e $4$: aplique as operações $k=1$, $k=3$ e $k=4$, em qualquer ordem. São três passos, como no enunciado clássico — o número de passos é sempre $n-2$, muda só <em>qual</em> índice fica de fora.</p>
+          <p>A operação $k=4$ tem ângulo de ápice $288^\circ$, com $\cot(144^\circ)<0$: os triângulos são erguidos para dentro. O desenho fica estranho e o resultado, correto.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">5. Por que a prova geométrica é difícil</p>
+        <p>Sem usar Fourier, tente justificar que a ordem dos passos não altera o resultado. (Não é para resolver — é para sentir o contraste.)</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Geometricamente, trocar a ordem de dois passos muda <em>todos</em> os polígonos intermediários: os triângulos erguidos são outros, os ápices caem em outros lugares, e não há nenhuma correspondência visível entre as duas construções até o último desenho, quando elas subitamente coincidem. Provar isso na mão exige acompanhar coordenadas, e foi assim que Petr, Douglas e Neumann fizeram.</p>
+          <p>A razão de a versão com Fourier ser tão curta é que ela troca a <em>base</em>. Na base dos vértices, as duas construções não têm nada em comum; na base de Fourier, as duas são a mesma multiplicação de $n$ números por $n$ escalares, e multiplicação de números comuta. <b>Escolher a base em que o operador é diagonal é o livro inteiro em uma frase</b>, e aqui ela resolve um problema de geometria elementar.</p>
+        </div>
+      </details>
+
+      <nav class="nextprev" aria-label="Navegação">
+        <div>
+          <h4>Ajuda ler antes</h4>
+          <ul>
+            <li><a href="poligonos-fourier.html">Um polígono é um vetor de $\mathbb C^n$</a></li>
+            <li><a href="dft.html">Transformada de Fourier discreta</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Para onde ir depois</h4>
+          <ul>
+            <li>Médias iteradas: a elipse <em>(em breve)</em></li>
+            <li><a href="poligonos-area.html">O produto interno de dois polígonos</a></li>
+          </ul>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <script src="../assets/poli-core.js"></script>
+  <script src="../assets/petr-core.js"></script>
+  <script src="../assets/petr-demo.js"></script>
+</body>
+</html>
