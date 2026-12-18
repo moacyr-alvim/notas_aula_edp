@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O produto interno de dois polígonos — Método das características</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <script src="../assets/site.js"></script>
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="../vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← Mapa de conceitos</a>
+    <span class="spacer"></span>
+    <button id="tema" type="button">Tema escuro</button>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Nesta página"></nav>
+    <main>
+      <header>
+        <h1>O produto interno de dois polígonos</h1>
+        <p class="lede">Um polígono é um vetor, e vetores têm produto interno. Aqui ele não é enfeite: a parte imaginária de $\langle z,Tz\rangle$ é a área do polígono, escrita modo a modo — e daí sai, em poucas linhas, a desigualdade isoperimétrica.</p>
+        <p class="meta">Continuação de <a href="poligonos-fourier.html">Um polígono é um vetor de $\mathbb C^n$</a>. Usa Parseval e o deslocamento.</p>
+      </header>
+
+      <h2 id="metades" data-toc="As duas metades">As duas metades de $\langle z,w\rangle$</h2>
+      <p>O produto interno de $\mathbb C^n$ é $\langle z,w\rangle=\sum_j\overline{z_j}w_j$. Para ver o que ele significa no desenho, basta olhar uma parcela. Se $a=x+iy$ e $b=u+iv$ são dois pontos do plano,
+      $$\bar ab=(xu+yv)+i\,(xv-yu)=(a\cdot b)+i\,(a\times b):$$
+      a parte real é o <b>produto escalar</b> dos dois vetores e a parte imaginária é o <b>produto vetorial</b>, a área orientada do paralelogramo que eles geram. Somando em $j$:</p>
+      <aside class="box">
+        <p>$$\langle z,w\rangle=\underbrace{\sum_j z_j\cdot w_j}_{\text{produto escalar em }\mathbb R^{2n}}\;+\;i\underbrace{\sum_j z_j\times w_j}_{\text{duas vezes a soma das áreas dos triângulos }(0,\,z_j,\,w_j)}$$</p>
+      </aside>
+      <p>A parte real é o produto interno banal de $\mathbb R^{2n}$: ela não sabe que os pares $(x_j,y_j)$ são pontos do plano, e trataria igualmente bem $2n$ números soltos. <b>É a parte imaginária que é geométrica</b>, e é dela que vive esta caixinha. Repare também que $\langle z,z\rangle=\|z\|^2$ é real, como tem de ser — um vetor não gera área com ele mesmo.</p>
+      <p>Já sabemos o que a norma mede: $\|z\|^2=\sum_j|z_j|^2$ é a soma dos quadrados das distâncias dos vértices à origem, isto é, o <b>momento de inércia</b> do polígono com massa $1$ em cada vértice. Com o polígono centrado, é o momento polar em torno do centroide.</p>
+
+      <h2 id="cadarco" data-toc="A fórmula do cadarço">O cadarço, e onde ele estava escondido</h2>
+      <p>Falta escolher <em>com quem</em> fazer o produto interno. A escolha boa é comparar cada vértice com o <b>seguinte</b>: seja $T$ o deslocamento $(Tz)_j=z_{j+1}$. Então
+      $$\operatorname{Im}\langle z,Tz\rangle=\sum_{j}z_j\times z_{j+1}=\sum_j\big(x_jy_{j+1}-x_{j+1}y_j\big).$$
+      Essa soma é velha conhecida da geometria elementar com outro nome: é a <b>fórmula do cadarço</b> (ou fórmula do agrimensor), e vale o dobro da área do polígono. A razão é a de sempre: $\frac12(z_j\times z_{j+1})$ é a área orientada do triângulo $(0,z_j,z_{j+1})$, e varrendo $j$ esses triângulos cobrem o polígono, as sobras de fora entrando com sinais opostos e se cancelando.</p>
+      <aside class="box">
+        <p>$$\boxed{\;A(z)=\tfrac12\operatorname{Im}\langle z,\,Tz\rangle\;}$$
+        <p>A área é <b>orientada</b>: positiva se os vértices estão numerados no sentido anti-horário, negativa no horário. Para um polígono que se autointersecta, ela conta cada região com o número de voltas que o contorno dá em torno dela — o que, longe de ser um defeito, é o que faz a fórmula seguinte funcionar.</p>
+      </aside>
+
+      <h2 id="fourier" data-toc="A área em Fourier">A área em Fourier</h2>
+      <p>Agora é só passar para as coordenadas. Como $Tf_k=\omega^kf_k$ e a base é ortonormal,
+      $$\langle z,Tz\rangle=\sum_k\overline{\hat z_k}\,\omega^k\hat z_k=\sum_k|\hat z_k|^2\,\omega^k,$$
+      e tomando a parte imaginária:
+      $$A(z)=\frac12\sum_{k=0}^{n-1}|\hat z_k|^2\,\operatorname{sen}\frac{2\pi k}{n}.$$
+      O peso $\frac12\operatorname{sen}\frac{2\pi k}n$ não é um número qualquer que apareceu: é a <b>área do próprio modo $f_k$</b>. De fato, $f_k$ é o $n$-ágono regular de circunraio $1/\sqrt n$ percorrido $k$ vezes, e um polígono desses tem área $\frac n2R^2\operatorname{sen}\frac{2\pi k}n$ — com $R^2=1/n$ o $n$ cancela. Ou seja:</p>
+      <aside class="box">
+        <p>$$\boxed{\;A(z)=\sum_{k}|\hat z_k|^2\,A(f_k)\;}$$
+        <p><b>A área de um polígono é a soma das áreas dos seus modos, pesada pelas energias.</b> Compare com Parseval, $\|z\|^2=\sum_k|\hat z_k|^2$: lá cada modo contribui com a sua energia; aqui, com a sua energia vezes a sua própria área. As duas quantidades se decompõem modo a modo, e o polígono não precisa ser convexo, nem simples, para isso valer.</p>
+      </aside>
+
+      <div class="demo" id="demo-area">
+        <div class="controls">
+          <label>Polígono
+            <select id="ar-preset" aria-label="Polígono de partida">
+              <option value="torto">Pentágono torto</option>
+              <option value="reg5">Pentágono regular</option>
+              <option value="pentagrama">Pentagrama</option>
+              <option value="laco">Laço de área zero</option>
+              <option value="ampulheta">Ampulheta (quadrilátero cruzado)</option>
+              <option value="quase">Hexágono quase regular</option>
+            </select>
+          </label>
+          <button id="ar-rand" type="button">🎲 Sortear</button>
+          <button id="ar-reset" type="button">↺ Reiniciar</button>
+        </div>
+        <div class="panels two">
+          <canvas id="ar-z-canvas" role="img" aria-label="O polígono, com vértices arrastáveis, pintado conforme o sinal da área"></canvas>
+          <canvas id="ar-b-canvas" role="img" aria-label="Quanto cada modo contribui para a área, e a soma"></canvas>
+        </div>
+        <div class="readout" id="ar-readout" aria-live="polite"></div>
+        <div class="legend">
+          <span><i style="border-color:var(--carac)"></i>contribuição positiva (anti-horária)</span>
+          <span><i style="border-color:var(--choque)"></i>contribuição negativa (horária)</span>
+          <span><i style="border-color:var(--ok)"></i>a soma, que é a área</span>
+        </div>
+      </div>
+      <p>Para explorar: (1) no <b>pentágono regular</b>, uma barra só, e o quociente isoperimétrico vale exatamente $1$. (2) No <b>pentagrama</b>, também uma barra só, mas a do modo $2$ — e a área é menor, apesar de o circunraio ser o mesmo. (3) No <b>laço</b>, duas barras iguais e opostas: a área é zero sem que o polígono seja degenerado. (4) Arraste um vértice de um polígono convexo até o contorno se cruzar e veja barras negativas acenderem. (5) Puxe qualquer polígono na direção do regular e veja o quociente subir para $1$.</p>
+
+      <h2 id="modos" data-toc="O que cada modo contribui">O que cada modo contribui</h2>
+      <p>A lista $A(f_k)=\frac12\operatorname{sen}\frac{2\pi k}n$ responde sozinha a várias perguntas:</p>
+      <ul>
+        <li><b>$A(f_0)=0$.</b> O modo constante é um ponto, e ponto não tem área. É a versão em Fourier do fato de que transladar o polígono não muda a área — translação só mexe em $\hat z_0$.</li>
+        <li><b>$A(f_{n-k})=-A(f_k)$.</b> O polígono percorrido ao contrário tem área oposta. Os modos vêm em pares de sinais opostos, e um polígono tem área nula exatamente quando os dois lados da balança se equilibram. O preset do <b>laço</b> é isso construído de propósito: só os modos $1$ e $4$ de um hexágono, com $|\hat z_1|=|\hat z_4|$.</li>
+        <li><b>Se $n$ é par, $A(f_{n/2})=0$.</b> O modo $(+1,-1,+1,-1,\dots)$ é um vaivém, um segmento percorrido ida e volta: área zero. É o mesmo modo de Nyquist que a diferença centrada não enxerga.</li>
+      </ul>
+      <p>E um caso particular bonito. Com $n=5$ e o mesmo circunraio, o pentagrama tem área
+      $$\frac{A(f_2)}{A(f_1)}=\frac{\operatorname{sen}144^\circ}{\operatorname{sen}72^\circ}=\frac1\varphi\approx0{,}618,$$
+      onde $\varphi$ é a razão áurea. Que ela apareça aqui não é coincidência — o pentagrama é onde $\varphi$ mora —, mas é um jeito incomum de encontrá-la: como quociente de duas áreas orientadas, ambas positivas, do mesmo conjunto de cinco pontos ligados em ordens diferentes.</p>
+
+      <h2 id="lados" data-toc="Os lados, na parte real">Os lados moram na parte real</h2>
+      <p>Jogamos fora metade do número $\langle z,Tz\rangle$. A parte real também diz algo, e algo que vamos precisar: como $|z_{j+1}-z_j|^2=|z_{j+1}|^2-2\,z_j\cdot z_{j+1}+|z_j|^2$, somando em $j$,
+      $$\sum_j|z_{j+1}-z_j|^2=2\|z\|^2-2\operatorname{Re}\langle z,Tz\rangle=\sum_k|\hat z_k|^2\big|\omega^k-1\big|^2=\sum_k|\hat z_k|^2\,4\operatorname{sen}^2\frac{\pi k}{n}.$$
+      Então <b>um único número complexo guarda as duas quantidades do polígono</b>: a parte imaginária dá a área, a parte real (com a norma) dá a soma dos quadrados dos lados. E as duas se decompõem modo a modo, com pesos $\frac12\operatorname{sen}\frac{2\pi k}n$ e $4\operatorname{sen}^2\frac{\pi k}n$.</p>
+      <p>Repare no contraste entre os dois pesos. O da área muda de sinal e volta a zero em $k=n/2$; o dos lados é sempre $\ge0$ e <em>cresce</em> até $k=n/2$. Modos muito oscilantes custam muito perímetro e não rendem área nenhuma. É exatamente disso que vive o resultado a seguir.</p>
+
+      <h2 id="isoperimetrica" data-toc="A isoperimétrica">A desigualdade isoperimétrica</h2>
+      <p>Entre todos os polígonos de $n$ lados com um perímetro dado, qual tem a maior área? A resposta esperada é "o regular", e agora ela sai quase sozinha. Compare os dois pesos termo a termo: para $k\neq0$,
+      $$\frac{\frac12\operatorname{sen}\frac{2\pi k}n}{4\operatorname{sen}^2\frac{\pi k}n}
+      =\frac{\operatorname{sen}\frac{\pi k}n\cos\frac{\pi k}n}{4\operatorname{sen}^2\frac{\pi k}n}
+      =\frac14\cot\frac{\pi k}{n},$$
+      usando $\operatorname{sen}2\theta=2\operatorname{sen}\theta\cos\theta$. A cotangente é <b>decrescente</b> em $(0,\pi)$, então esse quociente é máximo em $k=1$. Logo, modo a modo,
+      $$|\hat z_k|^2\cdot\tfrac12\operatorname{sen}\tfrac{2\pi k}n\;\le\;\tfrac14\cot\tfrac\pi n\cdot|\hat z_k|^2\cdot4\operatorname{sen}^2\tfrac{\pi k}n,$$
+      e somando em $k$:
+      $$A(z)\;\le\;\frac14\cot\frac\pi n\;\sum_j|z_{j+1}-z_j|^2.$$
+      Falta trocar a soma dos quadrados pelo perímetro, e isso é Cauchy–Schwarz: $L^2=\big(\sum_j|{\rm lado}_j|\big)^2\le n\sum_j|{\rm lado}_j|^2$. Juntando,</p>
+      <aside class="box">
+        <p>$$\boxed{\;A(z)\;\le\;\frac{L^2}{4n\tan(\pi/n)}\;}$$
+        <p>que é exatamente a área do $n$-ágono <em>regular</em> de perímetro $L$. Há igualdade quando as duas desigualdades são igualdades: na primeira, quando só sobrevivem os modos $0$ e $1$ — isto é, quando o polígono é regular (<a href="poligonos-fourier.html#exercicios">exercício 1 da caixinha anterior</a>) —; na segunda, quando todos os lados têm o mesmo comprimento. O regular satisfaz as duas.</p>
+      </aside>
+      <p>Fazendo $n\to\infty$, $n\tan(\pi/n)\to\pi$ e a cota vira $A\le L^2/4\pi$, a desigualdade isoperimétrica clássica do plano. A demonstração acima é a versão discreta da prova de Hurwitz, que faz a mesma conta com séries de Fourier no lugar da DFT. É o padrão do livro inteiro: o caso discreto é o contínuo com somas finitas.</p>
+
+      <aside class="box atencao">
+        <p class="tag">Energia não é perímetro</p>
+        <p>Vale resistir a um atalho tentador. Olhando só para $A(z)=\sum_k|\hat z_k|^2A(f_k)$, parece que o jeito de ter muita área é pôr toda a energia no modo de maior $A(f_k)$ — e esse modo é o que tem $\operatorname{sen}\frac{2\pi k}n$ máximo, ou seja, $k$ perto de $n/4$, e <b>não</b> $k=1$. Para $n=12$, por exemplo, o campeão por unidade de energia é o modo $3$, uma estrela.</p>
+        <p>Não há contradição: energia é <em>momento de inércia</em>, não perímetro. Uma estrela espalha os vértices tão longe do centro quanto o polígono convexo, logo tem a mesma inércia, mas gasta muito mais fio para isso. Quando se normaliza pelo que o problema isoperimétrico realmente cobra — o perímetro —, o peso certo é $\frac14\cot\frac{\pi k}n$, que é decrescente, e o modo $1$ vence sempre. <b>A pergunta "qual modo rende mais área" só tem resposta depois de dizer o que se está pagando.</b></p>
+      </aside>
+
+      <h2 id="exercicios" data-toc="Exercícios">Exercícios</h2>
+
+      <aside class="box exercicio">
+        <p class="tag">1. A área não depende de onde você começa</p>
+        <p>Mostre que $A(S^mz)=A(z)$ para todo $m$: renumerar os vértices a partir de outro ponto não muda a área. Faça de dois jeitos, pelo cadarço e por Fourier.</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Pelo cadarço: a soma $\sum_jz_j\times z_{j+1}$ tem as mesmas $n$ parcelas, só começando em outro lugar; uma soma cíclica não depende do primeiro termo.</p>
+          <p>Por Fourier: deslocar multiplica $\hat z_k$ por $\omega^{-mk}$, de módulo $1$, logo não muda $|\hat z_k|^2$ — e a fórmula da área só usa os módulos. É o mesmo argumento que na caixinha anterior mostrou que $|\hat z_k|$ é propriedade da forma. <b>Toda quantidade que se escreva só com os $|\hat z_k|$ é automaticamente invariante por translação, rotação e renumeração.</b> A área e a soma dos quadrados dos lados são duas delas.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">2. O triângulo</p>
+        <p>Para $n=3$, escreva $A(z)$ em função de $|\hat z_1|$ e $|\hat z_2|$ e conclua que, entre os triângulos com $|\hat z_1|^2+|\hat z_2|^2$ fixo (isto é, com momento de inércia fixo em torno do centroide), o de maior área é o equilátero.</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Com $n=3$, $\operatorname{sen}\frac{2\pi}3=\frac{\sqrt3}2$ e $\operatorname{sen}\frac{4\pi}3=-\frac{\sqrt3}2$, então
+          $$A=\frac{\sqrt3}4\big(|\hat z_1|^2-|\hat z_2|^2\big).$$
+          Com $|\hat z_1|^2+|\hat z_2|^2=E$ fixo, a área é máxima quando $|\hat z_2|=0$ e $|\hat z_1|^2=E$: só o modo $1$, o triângulo equilátero anti-horário, com $A=\frac{\sqrt3}4E$. O mínimo é o equilátero horário. E $A=0$ exatamente quando $|\hat z_1|=|\hat z_2|$: três pontos colineares.</p>
+          <p>Vale notar que esta é uma versão <em>diferente</em> da isoperimétrica — aqui o que se fixa é a inércia, não o perímetro. Para $n=3$ as duas dão o mesmo campeão; a caixa de atenção acima explica por que, para $n$ grande, elas deixam de dar.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">3. Área zero sem ser degenerado</p>
+        <p>Construa, para $n=6$, um hexágono de vértices distintos e área exatamente zero. Quantos graus de liberdade você tem?</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Basta equilibrar um modo positivo com um negativo. Tome só os modos $1$ e $4$: $A=\frac12\big(|\hat z_1|^2\operatorname{sen}60^\circ+|\hat z_4|^2\operatorname{sen}240^\circ\big)=\frac{\sqrt3}4\big(|\hat z_1|^2-|\hat z_4|^2\big)$, que zera quando os módulos são iguais. O preset <b>laço</b> da demo é exatamente $z_j=\omega^j+e^{i\theta}\omega^{4j}$, com vértices bem distintos.</p>
+          <p>Note que o par a <em>evitar</em> é $1$ e $5$: ali $|\hat z_1|=|\hat z_5|$ também dá área zero, mas o polígono degenera num segmento (é a elipse achatada da caixinha anterior). Os pares $k$ e $n-k$ dão segmentos; pares que não são simétricos dão laços de verdade.</p>
+          <p>Graus de liberdade: as duas fases de $\hat z_1$ e $\hat z_4$, o módulo comum, e a posição do centroide ($\hat z_0$ livre) — e qualquer outra combinação de modos cujas contribuições se cancelem serve igualmente.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">4. A área de um polígono inscrito numa elipse</p>
+        <p>Na caixinha anterior vimos que $z=\hat z_0f_0+\hat z_1f_1+\hat z_{n-1}f_{n-1}$ tem os vértices sobre uma elipse. Calcule a área desse polígono e diga quando ela é nula.</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Só dois modos contribuem, e $\operatorname{sen}\frac{2\pi(n-1)}n=-\operatorname{sen}\frac{2\pi}n$, então
+          $$A=\frac12\operatorname{sen}\frac{2\pi}n\,\big(|\hat z_1|^2-|\hat z_{n-1}|^2\big).$$
+          Ela é nula exatamente quando $|\hat z_1|=|\hat z_{n-1}|$, que é o caso em que a elipse degenera num segmento — e um polígono com todos os vértices sobre um segmento tem área zero, como tinha de ser. Em particular, quanto mais "circular" a elipse (um dos dois módulos dominando), maior a área.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">5. O quociente isoperimétrico do pentagrama</p>
+        <p>Calcule $4nA\tan(\pi/n)/L^2$ para o pentagrama (o pentágono regular percorrido duas vezes) e compare com o pentágono.</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Para o modo $k$ puro de circunraio $R$: a área é $\frac n2R^2\operatorname{sen}\frac{2\pi k}n$ e cada lado mede $2R\operatorname{sen}\frac{\pi k}n$, logo $L=2nR\operatorname{sen}\frac{\pi k}n$. O quociente fica
+          $$\frac{4nA\tan(\pi/n)}{L^2}=\frac{\operatorname{sen}\frac{2\pi k}n\,\tan\frac\pi n}{2\operatorname{sen}^2\frac{\pi k}n}
+          =\frac{\cot\frac{\pi k}n}{\cot\frac{\pi}{n}}.$$
+          Com $k=1$ dá $1$: o pentágono atinge a cota, como já sabíamos. Com $n=5$ e $k=2$ dá $\cot72^\circ/\cot36^\circ\approx0{,}236$ — o pentagrama usa quatro vezes mais fio do que precisaria para a área que cerca. Faz sentido: as pontas gastam perímetro e as regiões internas, contadas duas vezes pelo cadarço, não compensam.</p>
+        </div>
+      </details>
+
+      <aside class="box exercicio">
+        <p class="tag">6. Quando o polígono é plano demais</p>
+        <p>Mostre que $A(z)=0$ para <em>todo</em> polígono cujos vértices estejam sobre uma reta, e identifique quais modos podem estar presentes nesse caso.</p>
+      </aside>
+      <details>
+        <summary>Solução</summary>
+        <div class="body">
+          <p>Pelo cadarço é imediato: se todos os $z_j$ estão numa reta, cada triângulo $(0,z_j,z_{j+1})$ é degenerado ou tem a mesma altura, e a soma telescopa para zero — ou, girando e transladando (o que não muda a área), suponha a reta igual ao eixo real; então todos os $y_j=0$ e cada parcela $x_jy_{j+1}-x_{j+1}y_j$ é nula.</p>
+          <p>Em Fourier: com os $z_j$ reais, vale a simetria de conjugação $\hat z_{n-k}=\overline{\hat z_k}$ — a mesma que a caixinha anterior avisou <em>não</em> valer em geral. Ela vale aqui porque o polígono, estando numa reta, é essencialmente um sinal real. Daí $|\hat z_{n-k}|=|\hat z_k|$ e as contribuições se cancelam aos pares, dando área zero. <b>Os polígonos "achatados" são exatamente aqueles cujo espectro é conjugado-simétrico</b>, a menos de rotação e translação.</p>
+        </div>
+      </details>
+
+      <nav class="nextprev" aria-label="Navegação">
+        <div>
+          <h4>Ajuda ler antes</h4>
+          <ul>
+            <li><a href="poligonos-fourier.html">Um polígono é um vetor de $\mathbb C^n$</a></li>
+            <li><a href="dft.html">Transformada de Fourier discreta</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Para onde ir depois</h4>
+          <ul>
+            <li>O teorema de Petr <em>(em breve)</em></li>
+          </ul>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <script src="../assets/poli-core.js"></script>
+  <script src="../assets/area-core.js"></script>
+  <script src="../assets/area-demo.js"></script>
+</body>
+</html>

@@ -77,7 +77,7 @@
       desc: "O shift S, a base de Fourier e a convolução circular virando produto ponto a ponto. Com Python editável." },
     { id: "poli", lane: "geo", col: 4, label: "Um polígono é\num vetor de ℂⁿ", href: "paginas/poligonos-fourier.html", trails: ["geometria", "fdiscreto"],
       desc: "Os vetores de Fourier desenhados: f_k é o n-ágono regular percorrido k vezes. Todo polígono é uma soma de polígonos regulares. Com demo arrastável." },
-    { id: "poliarea", lane: "geo", col: 5, label: "Produto interno,\nárea e cadarço", href: null, trails: ["geometria"],
+    { id: "poliarea", lane: "geo", col: 5, label: "Produto interno,\nárea e cadarço", href: "paginas/poligonos-area.html", trails: ["geometria"],
       desc: "A parte imaginária de ⟨z, Tz⟩ é a fórmula do cadarço: a área é a soma das áreas dos modos, pesada pelas energias — e daí sai a desigualdade isoperimétrica." },
     { id: "petr", lane: "geo", col: 6, label: "O teorema\nde Petr", href: null, trails: ["geometria"],
       desc: "Erguer triângulos isósceles sobre os lados aniquila um modo de Fourier por vez; no fim sobra um polígono regular. Napoleão e van Aubel como casos particulares." },
